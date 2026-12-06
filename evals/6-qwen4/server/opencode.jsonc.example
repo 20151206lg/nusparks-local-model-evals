@@ -1,0 +1,19 @@
+{
+  // OpenCode 2.x smoke-test config (not part of the results): Qwen4 on Strata, medium effort injected with `body` because OpenCode 2.x does not send reasoning_effort itself.
+  "$schema": "https://opencode.ai/config.json",
+  "model": "strata/qwen4-35b-a3b-balanced",
+  "providers": {
+    "strata": {
+      "name": "Qwen4-35B-A3B Balanced (local, Strata)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": { "baseURL": "http://127.0.0.1:8001/v1" },
+      "models": {
+        "qwen4-35b-a3b-balanced": {
+          "capabilities": { "tools": true, "input": ["text", "image"], "output": ["text"] },
+          "body": { "reasoning_effort": "medium" },
+          "limit": { "context": 131072, "output": 16384 }
+        }
+      }
+    }
+  }
+}

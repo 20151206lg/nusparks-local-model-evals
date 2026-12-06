@@ -4,7 +4,7 @@ How we test whether a **local** AI coding model can do real work, and how we che
 
 > Each test below is **one or two runs per setup, on one machine**: individual observations that show where a setup got stuck, not a ranking of models. Eval 2, 3 and 4 are *historical procedures*: they document what we ran and the scripts we used, and need adapting (see each folder) before you can rerun them.
 
-## The four evaluations
+## The evaluations
 
 | # | Folder | Question | Order to run |
 |---|---|---|---|
@@ -13,6 +13,7 @@ How we test whether a **local** AI coding model can do real work, and how we che
 | 3 | [`evals/3-rocket-game`](evals/3-rocket-game/) | Two local coder/agent pairs on a small 3D game, with and without Godot, judged by independent black-box checks | any time; needs Godot and Panda3D |
 | 4 | [`evals/4-bonsai-solo`](evals/4-bonsai-solo/) | One small ternary model (7.9 GB) on evals 1 and 3 with thinking off | after #1 and #3 |
 | 5 | [`evals/5-inkling`](evals/5-inkling/) | Inkling 2 Mini (19 GB pack, served by Strata) on evals 1 and 3: the ad exchange with thinking off and at medium, the rocket game at medium | after #1 and #3 |
+| 6 | [`evals/6-qwen4`](evals/6-qwen4/) | Qwen4-35B-A3B (22.6 GB pack, served by Strata) on evals 1 and 5: the ad exchange with thinking off; the rocket game in Godot and Python with pygfx, first with thinking off, then at medium with the picture reader on | after #1 and #5 |
 
 Shared notes: [`docs/models-and-hardware.md`](docs/models-and-hardware.md) (exact models, quantizations, server flags), [`docs/lessons.md`](docs/lessons.md) (traps that cost us time, so they do not cost you).
 

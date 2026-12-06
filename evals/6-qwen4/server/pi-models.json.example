@@ -1,0 +1,33 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "qwen4": {
+      "baseUrl": "http://127.0.0.1:8001/v1",
+      "api": "openai-completions",
+      "apiKey": "unused",
+      "compat": {
+        "thinkingFormat": "chat-template",
+        "chatTemplateKwargs": {
+          "enable_thinking": { "$var": "thinking.enabled" },
+          "reasoning_effort": { "$var": "thinking.effort", "omitWhenOff": true }
+        },
+        "maxTokensField": "max_tokens",
+        "supportsDeveloperRole": false
+      },
+      "models": [
+        {
+          "id": "qwen4-35b-a3b-balanced",
+          "name": "Qwen4-35B-A3B Balanced (local Strata)",
+          "reasoning": true,
+          "thinkingLevelMap": { "minimal": "low", "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": null },
+          "contextWindow": 131072,
+          "maxTokens": 16384,
+          "input": ["text", "image"],
+          "samplingParams": { "temperature": 1.0, "top_p": 0.95 }
+        }
+      ]
+    }
+  }
+}
+// Run 1 used the same entry with "reasoning": false, "input": ["text"] and temperature 0.7 / top_p 0.8 (thinking off).
+// Pi settings: defaultThinkingLevel "off" (run 1) or "medium" (run 2). Declare "image" in `input` only if the server was started with --vision on.
