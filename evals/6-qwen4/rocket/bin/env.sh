@@ -9,6 +9,6 @@ export LOG=${RUN:-/tmp}/swap.log
 reap() {  # kill leftover python/godot/node processes whose cwd is under the run dir (macOS names it "Python": use -i)
   for pid in $(pgrep -if 'python|godot|node' 2>/dev/null); do
     d=$(lsof -a -p $pid -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')
-    case "$d" in "$RUN"/*|"$ROCKET/runs"/*) kill $pid 2>/dev/null && tl.sh "reaped leftover pid $pid (cwd $d)";; esac
+    case "$d" in "$RUN"/*) kill $pid 2>/dev/null && tl.sh "reaped leftover pid $pid (cwd $d)";; esac
   done
 }

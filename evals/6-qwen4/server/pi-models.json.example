@@ -29,5 +29,3 @@
     }
   }
 }
-// Run 1 used the same entry with "reasoning": false, "input": ["text"] and temperature 0.7 / top_p 0.8 (thinking off).
-// Pi settings: defaultThinkingLevel "off" (run 1) or "medium" (run 2). Declare "image" in `input` only if the server was started with --vision on.
