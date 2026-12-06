@@ -2,7 +2,7 @@
 # round.sh N PROMPT_FILE TOOLS [wall_min] [tool_cap] [idle_s] : Pi round N in $W. N=1 starts a fresh session; N>1 continues it (-c).
 # Caps (wall, tool calls, idle) are enforced from outside. stdin from /dev/null (Pi blocks without it). Needs RUN.
 set -u; source "$(dirname "$0")/env.sh"; N=$1; PF_PROMPT=$2; TOOLS=$3; MIN=${4:-60}; CAP=${5:-300}; IDLE=${6:-900}; T0=$(date +%s)
-D=$RUN/r$N; mkdir -p "$D"; PF="$D/agent.pid"; rm -f "$PF" "$PF".count "$PF".capped "$PF".idle
+D=$RUN/r$N; [ ! -e "$D/agent.jsonl" ] || { echo "refusing: round $N already has $D/agent.jsonl (use a new RUN, or move it away)"; exit 1; }; mkdir -p "$D"; PF="$D/agent.pid"; rm -f "$PF" "$PF".count "$PF".capped "$PF".idle
 CONT=""; [ "$N" != 1 ] && [ -z "${FRESH:-}" ] && CONT="-c"   # FRESH=1: start a new Pi session even for round N>1
 tl.sh "r$N START tools=$TOOLS wall=${MIN}m cap=$CAP idle=${IDLE}s prompt=$(basename $PF_PROMPT)"
 ( cd "$W" && export PATH=$ROOT/shims:$PATH && exec sh -c 'echo $$ > "$0"; exec "$@"' "$PF" timeout $((MIN*60)) pi -nc --offline --mode json --session-dir "$RUN/pi-sessions" $CONT --tools "$TOOLS" -p "$(cat $PF_PROMPT)" </dev/null 2>"$D/agent.err" ) \
