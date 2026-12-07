@@ -2,7 +2,7 @@
 
 > **Read the safety section first.** These scripts run an autonomous coding agent with a shell and run code it wrote; use a disposable environment. The scripts do not change macOS services; they only check that Strata answers on :8001.
 
-**Question:** how does Alibaba's Qwen4-35B-A3B (a 35B-parameter mixture model that uses about 3B parameters per token), packed by the Strata project as the 22.6 GB `Balanced` pack and served by Strata on a Mac, do on the ad-exchange task (thinking off) and on the rocket game in Godot and in Python with pygfx, first with thinking off and pictures off, then again, including the ad exchange, at medium thinking with the picture reader on (and with the sampling settings the model's makers recommend for each mode)? One run per cell, one Mac: anecdotes.
+**Question:** how does Alibaba's Qwen4-35B-A3B (a 35B-parameter mixture model that uses about 3B parameters per token), packed by the Strata project as the 22.6 GB `Balanced` pack and served by Strata on a Mac, do on the ad-exchange task and on the rocket game in Godot and in Python with pygfx, first with thinking off and pictures off, then again at medium thinking with the picture reader on (and with the sampling settings the model's makers recommend for each mode)? One run per cell, one Mac: anecdotes.
 
 ## Setup
 
