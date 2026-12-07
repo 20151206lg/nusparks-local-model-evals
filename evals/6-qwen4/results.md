@@ -25,6 +25,20 @@ The task text at the time said "Python 3.9, standard library only" (the later ru
 Totals: 3 rounds, 19.7 min, 96 tool calls. **Three demonstrated defects fixed and our direct checks passing (38 of 39, the miss outside the spec) after round 2; tests able to fail (21 of 21 non-equivalent put-back changes caught) after round 3.** That is a statement about our checks, not a proof that the exchange is correct. Pi's round 2 and 3 reports matched what we measured. Equivalent changes (not counted as gaps): `raise SystemExit` inside a worker thread, which Python ignores; and "second price at least the floor" after the floor filter already removed lower bids.
 Our probe errors: it assumed fixed default partner names (the task does not fix them) and a strict 100 ms client-side bound (101 ms measured, HTTP overhead).
 
+## Ad exchange (eval 1) again, medium thinking, pictures on, Pi, one session continued across rounds
+
+Second run on the same task, later the same day. **Not the same conditions as the thinking-off run**: thinking medium, pictures on, Pi sampling 1.0 / 0.95 (was 0.7 / 0.8), and the task text asked for Python 3.14 (the thinking-off run's text said Python 3.9 and "no `match`"); the fix lists also differ, because the code differed. Probe and mutation check: `accept/probe_rtb_medium.py`, `accept/mutate_rtb_medium.py` (tied to this run's code); fix lists `prompts/R2m.txt`, `R3m.txt`.
+
+| round | time / calls | result |
+|---|---|---|
+| 1 (`read,edit,write`) | 6.5 min / 20 | 20 tests, all pass; direct probe 37 of 40. One demonstrated defect: a bid arriving 5 to 7 ms after the deadline still won (3 of 30 trials each at 95 ms and 97 ms; 0 of 30 at 105 ms), because arrival was never checked against the deadline. Probe check A9 (calling the pure auction function with an unknown `impid`) is a design choice: the exchange filters those bids and its own check E12 passes. Its report's "least sure" list named real judgement calls (deal clamp, bid exactly at the floor, `${AUCTION_PRICE}` formatting) but not the late-bid defect |
+| 2 (`+bash`, the one defect, `R2m.txt`) | 5.7 min / 10 | fixed (arrival checked inside the partner thread, plus a snapshot of the bid list), 22 tests, 7 of 7 runs stable, probe 38 of 40 (A9 again; `H1`, a client-side time bound of 115 ms, was hit at exactly 115). Mutation check: 15 of 21 put-back changes caught; 6 gaps: daemon flag, tie by arrival order, the 100 ms default `tmax`, a zero price with a zero floor, a bid exactly at the floor, rounding to 4 places |
+| 3 (the 6 gaps, `R3m.txt`) | 2.5 min / 4 | 29 tests, 8 of 8 runs stable, **21 of 21 put-back changes caught, none surviving**; production code untouched (fake clock and fake thread inside the tests, a subprocess test for the exit hang) |
+
+Totals: 3 rounds, 14.75 min, 34 tool calls (round 1: 4 reads, 11 writes, 5 edits; round 2: 4 edits, 6 bash; round 3: 2 edits, 2 bash), 76,647 thinking characters in 15 of 25 turns. **Defect fixed and our direct checks passing after round 2; tests able to fail after round 3.** Compared with the thinking-off run (3 rounds, 19.7 min, 96 calls, round 1 with 4 failing tests and three demonstrated defects, 8 test gaps, two test-only hooks added to production code), the same two milestones came in the same rounds with fewer calls; with the changed conditions above, one run each, we cannot say why.
+
+Timer note: on this Mac a bare `thread.join(timeout=0.090)` returns after about 100 ms (30 trials: min 91.4, median 100.1, max 100.1), so `Exchange.handle()` takes about 100 ms for `tmax` 100 in both runs' code (thinking-off run: median 100.1 ms over 30 requests). That is the platform, and it is what let bids up to about 100 ms in before the arrival check.
+
 ## Rocket game
 
 Same prompts, base projects, caps (90 min, 400 tool calls, 1200 s idle) and probes as evals 3 and 5. Godot probe: 10 checks plus an 11th that runs only if some policy wins (the untouched project scores 3, the reference 11). pygfx: controller probe against a Python port of the reference rules (14 checks) and an app probe that drives the running game with key events (9 checks).
