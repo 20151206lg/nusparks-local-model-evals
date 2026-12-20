@@ -1,0 +1,22 @@
+{
+  "providers": {
+    "glimmer": {
+      "baseUrl": "http://127.0.0.1:8000/v1",
+      "api": "openai-completions",
+      "apiKey": "unused",
+      "compat": { "maxTokensField": "max_tokens", "supportsDeveloperRole": false },
+      "models": [
+        {
+          "id": "muse-glimmer-1.5-30b",
+          "name": "Muse Glimmer 1.5 30B NVFP4 (local llama.cpp b13526, pictures via the BF16 mmproj)",
+          "reasoning": true,
+          "thinkingLevelMap": { "minimal": "low", "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": null },
+          "contextWindow": 131072,
+          "maxTokens": 16384,
+          "input": ["text", "image"],
+          "samplingParams": { "temperature": 1.0, "top_p": 0.95 }
+        }
+      ]
+    }
+  }
+}

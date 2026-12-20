@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """pg_app_scenario.py SNAPSHOT SCENARIO [ARG] : run ONE scenario against the pygfx app found in SNAPSHOT/python_game (a copy; cwd=SNAPSHOT).
+If importing registers no draw function, calls a known entry function (main/run/...), then runs the file as __main__ (2026-12-20).
 Black-box: sets RENDERCANVAS_BACKEND=offscreen, replaces time.perf_counter/time/monotonic with a fake 60 Hz clock and loop.run with a no-op, imports
 python_game/*.py (not controller/environment_check/tests) until one creates a rendercanvas canvas, then drives that canvas the way a window would:
 canvas.submit_event key_down/key_up (Enter, " ", r, f) + a flush, then the app's own draw function once per 1/60 s frame. Tracks the lowest point of the
@@ -61,6 +62,14 @@ if "_draw_frame" not in vars(cv):
             try: _f()
             except BaseException as _e: errs.append(f"{_fn}() after import: {type(_e).__name__}: {_e}"[:200])
             if "_draw_frame" in vars(cv): res["draw_registered_by"] = _fn; break
+# Still none (entry point under another name, e.g. `_interactive_loop()` called from `if __name__ == "__main__":`): run the module file the way
+# `python python_game/<app>.py` would (runpy, run_name="__main__"; loop.run is a no-op). That builds a second canvas; use the one that has a draw function.
+if "_draw_frame" not in vars(cv) and getattr(m, "__file__", None):
+    import runpy
+    try: runpy.run_path(m.__file__, run_name="__main__")
+    except BaseException as _e: errs.append(f"run as __main__: {type(_e).__name__}: {_e}"[:200])
+    _drawn = [c for c in canvases if "_draw_frame" in vars(c)]
+    if _drawn: cv = _drawn[-1]; res["draw_registered_by"] = "__main__"
 def draw_fn():
     f = getattr(cv, "_draw_frame", None)
     if f is None: done(error="the canvas has no draw function (request_draw(fn) was never called)")

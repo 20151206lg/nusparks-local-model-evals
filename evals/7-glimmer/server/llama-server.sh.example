@@ -5,11 +5,17 @@
 #    curl -L -C - -o Muse-Glimmer-1.5-30B-NVFP4.gguf https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/resolve/main/Muse-Glimmer-1.5-30B-NVFP4.gguf
 # 2. Runtime: https://github.com/ggml-org/llama.cpp/releases/tag/b13526 , asset llama-b13526-bin-macos-arm64.tar.gz
 #    published digest sha256:4e5908c1dcbea76e7465485be630e2799a56dab5015f1fbed447546a7f7c40d5 (compare it before you run anything from it)
-# 3. Server. Text only: image input for Glimmer 1.5 still needs a llama.cpp patch (Meta's engine notes), so --no-mmproj and no picture reader.
-#    We set the server's reasoning effort as the default and put no override in our Kilo files (request bodies were not captured, so every effective setting is unconfirmed).
-llama-b13526/llama-server -m Muse-Glimmer-1.5-30B-NVFP4.gguf -ngl 99 -c 131072 -fa on -np 1 --cache-ram 0 --jinja --no-mmproj \
+# 3. Picture reader (second pass, 2026-12-20): the BF16 projector from the same repository (3.85 GB; SHA-256 96ae317bb6741636efe642451abe709c223b6d435977b0ba3134e0483ad2f057, the repository's LFS id):
+#    curl -L -C - -o mmproj-Muse-Glimmer-1.5-30B-BF16.gguf https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/resolve/main/mmproj-Muse-Glimmer-1.5-30B-BF16.gguf
+#    Q8_0 (2.06 GB) and Q4_K_M (1.66 GB) projectors also exist; we did not try them.
+# 4. Server. The first pass (Kilo, 19-20 December) ran text only with --no-mmproj, because Meta's engine notes said picture input needed a llama.cpp patch.
+#    That note was out of date for us: the support was merged as llama.cpp PR #35153 (first tag b13489, 18 December), and b13526 already has it.
+#    The second pass (Pi) used the same build with --mmproj instead of --no-mmproj, as below; for the first pass, put --no-mmproj back in place of the --mmproj argument.
+#    We set the server's reasoning effort as the default and put no override in our Kilo files (request bodies were not captured, so every effective setting is unconfirmed);
+#    in the second pass Pi was set to thinking level high (its provider entry maps it to the request's reasoning setting; request bodies were not captured either).
+llama-b13526/llama-server -m Muse-Glimmer-1.5-30B-NVFP4.gguf -ngl 99 -c 131072 -fa on -np 1 --cache-ram 0 --jinja --mmproj mmproj-Muse-Glimmer-1.5-30B-BF16.gguf \
   --temp 1.0 --top-p 0.95 --top-k 64 --reasoning-effort high --alias muse-glimmer-1.5-30b --host 127.0.0.1 --port 8000
 
 # Speed check used for the NVFP4 / Q4_K_XL comparison (M3 Max, 36 GB):
 #   llama-b13526/llama-bench -m <file> -ngl 99 -fa 1 -p 512,4096 -n 64 -r 2
-# We ran one large model at a time: the server process was about 17 GB resident in our runs (an observation, not a minimum) on a Mac whose GPU may map about 28 GiB.
+# We ran one large model at a time: the server process was about 17 GB resident in the text-only runs and 20.5 GB with the picture reader (observations, not minimums) on a Mac whose GPU may map about 28 GiB.

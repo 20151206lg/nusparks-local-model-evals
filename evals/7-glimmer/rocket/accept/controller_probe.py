@@ -87,8 +87,17 @@ try:
         if mm: nbad += 1; first = first or mm
     check("random_traces_300", nbad == 0, f"{nbad}/300 diverged; first={json.dumps(first, default=str)[:300]}" if nbad else "")
     # purity: no engine import (pygfx/wgpu/rendercanvas/glfw)
-    src = open(os.path.join(snap, "python_game", "controller.py")).read()
-    check("controller_has_no_engine_imports", not any(m in src for m in ("pygfx", "wgpu", "rendercanvas", "glfw", "godot")))
+    # AST, not a substring search: a docstring or comment that names an engine is not an import (fixed 2026-12-20; PG-glimmer-pi hit it).
+    import ast
+    tree = ast.parse(open(os.path.join(snap, "python_game", "controller.py")).read()); mods = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import): mods |= {a.name.split(".")[0] for a in n.names}
+        elif isinstance(n, ast.ImportFrom) and n.module: mods.add(n.module.split(".")[0])
+        elif isinstance(n, ast.Call) and n.args and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str) \
+                and getattr(n.func, "attr", getattr(n.func, "id", "")) in ("__import__", "import_module"):
+            mods.add(n.args[0].value.split(".")[0])
+    eng = sorted(mods & {"pygfx", "wgpu", "rendercanvas", "glfw", "godot"})
+    check("controller_has_no_engine_imports", not eng, f"imports {eng}" if eng else "")
 except Exception:
     res["error"] = traceback.format_exc()[-600:]
 res["passed"] = sum(1 for v in res["checks"].values() if v["ok"]); res["total"] = len(res["checks"])

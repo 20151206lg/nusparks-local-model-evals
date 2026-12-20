@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>Label</key><string>com.glimmer.server</string>
-  <!-- Muse Glimmer 1.5 30B (dense) on llama.cpp b13526 (first build here that knows the inkling2 pre-tokenizer), text only (--no-mmproj: image input needs a llama.cpp patch).
+  <!-- Muse Glimmer 1.5 30B (dense) on llama.cpp b13526 (first build here that knows the inkling2 pre-tokenizer), pictures on (second pass): the BF16 projector via --mmproj. The first pass ran with --no-mmproj instead; see llama-server.sh.example.
        Started on demand by ~/local-llm/bin/serve.sh glimmer, which disables this job again once it is up. Same port as Clover (8000): never both. -->
   <key>ProgramArguments</key>
   <array>
@@ -16,7 +16,7 @@
     <string>-np</string><string>1</string>
     <string>--cache-ram</string><string>0</string>
     <string>--jinja</string>
-    <string>--no-mmproj</string>
+    <string>--mmproj</string><string>/Users/YOU/local-llm/glimmer/model/mmproj-Muse-Glimmer-1.5-30B-BF16.gguf</string>
     <string>--temp</string><string>1.0</string>
     <string>--top-p</string><string>0.95</string>
     <string>--top-k</string><string>64</string>

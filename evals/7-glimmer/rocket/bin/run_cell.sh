@@ -1,10 +1,10 @@
 #!/bin/bash
-# run_cell.sh G|PG glimmer [wall_min] [tool_cap] : one experiment cell. Fresh clone of the base repo into $RUN/<cell>/work (refuses if it exists), preflight (untouched repo
-# passes its own checks), check that llama-server answers with Glimmer, run the agent (Kilo) with a tool-call cap, an idle cap and a wall cap,
+# run_cell.sh G|PG glimmer|glimmer-pi [wall_min] [tool_cap] : one experiment cell. Fresh clone of the base repo into $RUN/<cell>/work (refuses if it exists), preflight (untouched repo
+# passes its own checks), check that llama-server answers with Glimmer, run the agent (Kilo for glimmer, Pi for glimmer-pi) with a tool-call cap, an idle cap and a wall cap,
 # then reap leftovers (only processes whose cwd is under $RUN), commit whatever is left, snapshot. Needs RUN. No retry after a cap/timeout.
 set -u; source "$(dirname "$0")/env.sh"
 TRACK=$1; MODEL=$2; MIN=${3:-120}; CAP=${4:-400}; IDLE=1200; CELL=$TRACK-$MODEL; T0=$(date +%s)
-case $MODEL in glimmer) AGENT=kilo;; *) echo "bad model (glimmer only in this folder)"; exit 2;; esac
+case $MODEL in glimmer) AGENT=kilo;; glimmer-pi) AGENT=pi;; *) echo "bad model (glimmer or glimmer-pi in this folder)"; exit 2;; esac
 case $TRACK in G) BASE=$ROCKET/base-godot;; PG) BASE=$ROCKET/base-pygfx;; *) echo "bad track (G or PG only)"; exit 2;; esac
 D=$RUN/$CELL; WORK=$D/work; [ ! -e "$WORK" ] || { echo "refusing: $WORK exists (use a new RUN)"; exit 1; }; mkdir -p "$D"
 tl.sh "$CELL start (agent=$AGENT, wall cap ${MIN} min, tool cap $CAP, idle cap ${IDLE}s)"
@@ -17,9 +17,11 @@ else
 fi
 git -C "$WORK" status --short > "$D/preflight-status.txt"
 tl.sh "$CELL preflight ok"
-if [ $MODEL = glimmer ]; then  # Muse Glimmer 1.5 on llama-server :8000 (see ../server/): health check only, no swap
+if [ $MODEL = glimmer ] || [ $MODEL = glimmer-pi ]; then  # Muse Glimmer 1.5 on llama-server :8000 (see ../server/): health check only, no swap
   curl -sf -m 20 http://127.0.0.1:8000/v1/models | grep -q muse-glimmer-1.5-30b || { tl.sh "$CELL ABORT llama-server/Glimmer not ready on :8000"; exit 1; }
   tl.sh "$CELL llama-server Glimmer ready (no swap)"
+  # glimmer-pi (second pass, 2026-12-20): Pi with the provider "glimmer" from ../pi/pi-models.json.example, pictures on (server started with --mmproj), thinking high
+  [ $MODEL = glimmer-pi ] && export PI_EXTRA="--provider glimmer --model muse-glimmer-1.5-30b --thinking high"
 fi
 PROMPT="$(cat ${PROMPT_FILE:-$ROOT/prompts/$TRACK.txt})"; PF="$D/agent.pid"; rm -f "$PF" "$PF".count "$PF".capped "$PF".idle
 tl.sh "$CELL AGENT start"; T1=$(date +%s)
