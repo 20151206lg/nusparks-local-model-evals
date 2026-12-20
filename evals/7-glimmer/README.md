@@ -4,7 +4,7 @@
 
 **Question:** how does Meta's Muse Glimmer 1.5 (marketed as a dense 30B-parameter model; Hugging Face tag Apache 2.0), run as the 16.36 GB NVFP4 file from Unsloth on a 36 GB Mac, do on the ad-exchange task and on the rocket game in Godot and in Python with pygfx, with the Kilo coding agent? One run per task, text only (no pictures).
 
-**This is not a controlled comparison with eval 6 (Qwen4).** The agent (Kilo, not Pi), the server (llama.cpp, not Strata), the reasoning effort (high, not medium or off), the wall cap (150 minutes, not 90) and pictures (off, not on in Qwen4's second runs) all differ.
+**This is not a controlled comparison with eval 6 (Qwen4).** The agent (Kilo, not Pi), the server (llama.cpp, not Strata), the configured reasoning effort (server default set to high, versus medium or off configured for Qwen4), the wall cap (150 minutes, not 90) and pictures (off, not on in Qwen4's second runs) all differ.
 
 ## Setup
 

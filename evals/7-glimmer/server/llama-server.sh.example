@@ -1,6 +1,6 @@
 #!/bin/bash
 # How the Glimmer runs were served: llama.cpp b13526 (ggml-org release, macOS arm64) as llama-server on :8000, loopback only, no API key.
-# Builds older than b13526 (b12063, b12387 and b12887 were tried) cannot load this file: "unknown pre-tokenizer type: 'inkling2'".
+# The three older builds we tried (b12063, b12387 and b12887) failed to load this file with "unknown pre-tokenizer type: 'inkling2'"; we did not look for the first build that works.
 # 1. Model (16.36 GB; Apache 2.0 per the Hugging Face tag, read 2026-12-20):
 #    curl -L -C - -o Muse-Glimmer-1.5-30B-NVFP4.gguf https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/resolve/main/Muse-Glimmer-1.5-30B-NVFP4.gguf
 # 2. Runtime: https://github.com/ggml-org/llama.cpp/releases/tag/b13526 , asset llama-b13526-bin-macos-arm64.tar.gz
