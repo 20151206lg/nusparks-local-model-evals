@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.glimmer.server</string>
+  <!-- Muse Glimmer 1.5 30B (dense) on llama.cpp b13526 (first build here that knows the inkling2 pre-tokenizer), text only (--no-mmproj: image input needs a llama.cpp patch).
+       Started on demand by ~/local-llm/bin/serve.sh glimmer, which disables this job again once it is up. Same port as Clover (8000): never both. -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/caffeinate</string><string>-s</string>
+    <string>/Users/YOU/local-llm/glimmer/bin/llama-b13526/llama-server</string>
+    <string>-m</string><string>/Users/YOU/local-llm/glimmer/model/Muse-Glimmer-1.5-30B-NVFP4.gguf</string>
+    <string>-ngl</string><string>99</string>
+    <string>-c</string><string>131072</string>
+    <string>-fa</string><string>on</string>
+    <string>-np</string><string>1</string>
+    <string>--cache-ram</string><string>0</string>
+    <string>--jinja</string>
+    <string>--no-mmproj</string>
+    <string>--temp</string><string>1.0</string>
+    <string>--top-p</string><string>0.95</string>
+    <string>--top-k</string><string>64</string>
+    <string>--reasoning-effort</string><string>high</string>
+    <string>--alias</string><string>muse-glimmer-1.5-30b</string>
+    <string>--host</string><string>127.0.0.1</string>
+    <string>--port</string><string>8000</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
+  <key>ProcessType</key><string>Interactive</string>
+  <key>StandardOutPath</key><string>/Users/YOU/Library/Logs/llamacpp/glimmer.log</string>
+  <key>StandardErrorPath</key><string>/Users/YOU/Library/Logs/llamacpp/glimmer.err.log</string>
+</dict>
+</plist>

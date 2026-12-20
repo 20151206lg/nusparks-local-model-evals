@@ -1,0 +1,37 @@
+{
+  // RTB round 1 (NO SHELL, as TASK.md says: read/edit/write only; bash denied removes the tool) (used via KILO_CONFIG). Same model/limits as the global config
+  // (~/.config/kilo/kilo.jsonc). Differences: bash allowed except an explicit deny list, because in
+  // `kilo run` ONE auto-rejected permission ENDS THE RUN (observed 2026-11-23: a bare `ls` killed it),
+  // and no firecrawl MCP / webfetch (no web access during the test).
+  "$schema": "https://app.kilo.ai/config.json",
+  "model": "llamacpp/muse-glimmer-1.5-30b",
+  "provider": {
+    "llamacpp": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Muse Glimmer 1.5 30B (local, llama.cpp)",
+      "options": { "baseURL": "http://127.0.0.1:8000/v1", "apiKey": "unused" },
+      "models": {
+        "muse-glimmer-1.5-30b": {
+          "name": "Muse Glimmer 1.5 30B (local dense, NVFP4)",
+          "tool_call": true,
+          "limit": { "context": 131072, "output": 16384 }
+        }
+      }
+    }
+  },
+  "permission": {
+    "read": "allow",
+    "edit": { "*": "allow" },
+    "bash": { "*": "deny", "ls": "allow", "ls *": "allow" },   // tool stays DEFINED, every call but `ls` is refused (as in the Clover run, where only `ls` was allowed). Removing the tool made Glimmer call it anyway -> llama-server HTTP 500 (first attempt, run 20261219-220857).
+    "webfetch": "deny",
+    // paths outside the worktree: DENY (a bare `ask` is auto-rejected in `kilo run` and ENDS the run; observed in cycle 2 on `cd /tmp`)
+    "external_directory": "deny"
+  },
+  "tools": {
+    "cron_create": false, "cron_delete": false, "cron_list": false, "schedule_wakeup": false,
+    "cancel_wakeup": false, "board_post": false, "board_read": false, "link_pr": false,
+    "agent_manager_models": false, "background_process": false
+  },
+  "tool_output": { "max_lines": 250, "max_bytes": 24000 },
+  "compaction": { "auto": true, "prune": true }
+}
