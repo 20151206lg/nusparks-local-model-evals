@@ -6,7 +6,8 @@ set -u; source "$(dirname "$0")/env.sh"; N=$1; PF_PROMPT=$(cd "$(dirname "$2")" 
 D=$RUN/r$N; [ ! -e "$D/agent.jsonl" ] || { echo "refusing: round $N already has $D/agent.jsonl (use a new RUN, or move it away)"; exit 1; }; mkdir -p "$D"; PF="$D/agent.pid"; rm -f "$PF" "$PF".count "$PF".capped "$PF".idle
 CONT=""; [ "$N" != 1 ] && [ -z "${FRESH:-}" ] && CONT="-c"
 case $MODE in
-  noshell) AGENTDIR=$RUN/pi-agent-noshell; mkdir -p "$AGENTDIR"; $PYPROJ -c "import json,sys; m=json.load(open(sys.argv[1])); json.dump({'providers': {'glimmer': m['providers']['glimmer']}}, open(sys.argv[2],'w'), indent=2)" ~/.pi/agent/models.json "$AGENTDIR/models.json";   # only the glimmer provider: the agent can read this folder ln -sfn ~/.pi/agent/extensions "$AGENTDIR/extensions"; ln -sfn ~/.pi/agent/bin "$AGENTDIR/bin"
+  # noshell: models.json gets only the glimmer provider (the agent can read this folder)
+  noshell) AGENTDIR=$RUN/pi-agent-noshell; mkdir -p "$AGENTDIR"; $PYPROJ -c "import json,sys; m=json.load(open(sys.argv[1])); json.dump({'providers': {'glimmer': m['providers']['glimmer']}}, open(sys.argv[2],'w'), indent=2)" ~/.pi/agent/models.json "$AGENTDIR/models.json"; ln -sfn ~/.pi/agent/extensions "$AGENTDIR/extensions"; ln -sfn ~/.pi/agent/bin "$AGENTDIR/bin"
            $PYPROJ -c "import json,sys; s=json.load(open(sys.argv[1])); s['shellPath']=sys.argv[2]; json.dump(s,open(sys.argv[3],'w'),indent=2)" ~/.pi/agent/settings.json "$ROOT/bin/noshell.sh" "$AGENTDIR/settings.json"
            export PI_CODING_AGENT_DIR=$AGENTDIR;;
   shell) unset PI_CODING_AGENT_DIR;;
