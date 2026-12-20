@@ -1,5 +1,5 @@
 #!/bin/bash
-# round.sh N PROMPT_FILE MODE [wall_min] [tool_cap] [idle_s] : Kilo round N in $W (Muse Glimmer 1.5 on :8000). MODE = noshell (round 1: bash tool removed, as TASK.md says) or shell.
+# round.sh N PROMPT_FILE MODE [wall_min] [tool_cap] [idle_s] : Kilo round N in $W (Muse Glimmer 1.5 on :8000). MODE = noshell (round 1: the bash tool stays defined but every command except `ls` is refused, as TASK.md says there is no shell) or shell.
 # N=1 starts a fresh Kilo session (its id goes to $RUN/kilo-session); N>1 continues it (FRESH=1: new session). Caps (wall, tool calls, idle) are enforced from outside. Needs RUN.
 set -u; source "$(dirname "$0")/env.sh"; N=$1; PF_PROMPT=$2; MODE=$3; MIN=${4:-90}; CAP=${5:-300}; IDLE=${6:-1200}; T0=$(date +%s)
 D=$RUN/r$N; [ ! -e "$D/agent.jsonl" ] || { echo "refusing: round $N already has $D/agent.jsonl (use a new RUN, or move it away)"; exit 1; }; mkdir -p "$D"; PF="$D/agent.pid"; rm -f "$PF" "$PF".count "$PF".capped "$PF".idle

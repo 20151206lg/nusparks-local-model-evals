@@ -12,4 +12,4 @@ llama-b13526/llama-server -m Muse-Glimmer-1.5-30B-NVFP4.gguf -ngl 99 -c 131072 -
 
 # Speed check used for the NVFP4 / Q4_K_XL comparison (M3 Max, 36 GB):
 #   llama-b13526/llama-bench -m <file> -ngl 99 -fa 1 -p 512,4096 -n 64 -r 2
-# Do not keep a second llama.cpp model or Strata resident: 16.4 GB of weights plus the cache use about 17 GB of the ~28 GiB the GPU may map.
+# We ran one large model at a time: the server process was about 17 GB resident in our runs (an observation, not a minimum) on a Mac whose GPU may map about 28 GiB.

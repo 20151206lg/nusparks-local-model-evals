@@ -1,6 +1,6 @@
 #!/bin/bash
 # run_accept.sh CELL [shots] : independent acceptance of a finished cell ($RUN/CELL/snap). Writes $RUN/CELL/accept.json (+ accept.log).
-# Everything runs on COPIES. Without `shots` nothing touches the GPU (safe while a model server is up); `shots` renders (Godot window / pygfx offscreen).
+# Everything runs on COPIES. Without `shots` this script asks for no screenshots, but the agent's own tests and the app probe may still render offscreen on the GPU (pygfx), so do not count on it being GPU-free while a model server is up; `shots` renders frames (Godot window / pygfx offscreen).
 set -u; source "$(dirname "$0")/env.sh"; CELL=$1; SHOTS=${2:-}; D=$RUN/$CELL; SNAP=$D/snap; A=$ROOT/accept; OUT=$D/accept.json; LOGF=$D/accept.log; : > "$LOGF"
 [ -d "$SNAP" ] || { echo "no snapshot"; exit 1; }
 TMP=$(mktemp -d); cp -R "$SNAP" "$TMP/w"; TRACK=${CELL%%-*}; J="{\"cell\":\"$CELL\""

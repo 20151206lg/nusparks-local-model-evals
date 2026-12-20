@@ -1,5 +1,6 @@
 """Mutation check for the exchange written by Muse Glimmer 1.5 (Kilo run, round-1 code layout): copy the worktree's pi-k2-rtb, put one bug
 back, run the suite (discover -s tests); a suite that does not gain a failing test cannot guard that rule. Tied to this model's code.
+Exit status: 2 if the unmodified code does not pass its own suite (or runs zero tests: for example when the sandbox forbids sockets, which breaks the server tests), 3 if a mutation's search pattern is not found in the code (a skipped mutation would hide a gap), 0 otherwise (survivors are findings, not errors).
 Usage: python3.14 mutate_glimmer.py <path to pi-k2-rtb> [python]"""
 import shutil, subprocess, sys, os, tempfile
 SRC = os.path.abspath(sys.argv[1]); PY = sys.argv[2] if len(sys.argv) > 2 else sys.executable
@@ -9,7 +10,7 @@ M = [
  ("M3 partners called one after another", "rtb/exchange.py", "        for thread in threads:\n            thread.start()\n", "        for thread in threads:\n            thread.start()\n            thread.join()\n"),
  ("M4 late bids accepted (no arrival check)", "rtb/exchange.py", "if time.monotonic() > deadline or not isinstance(result, list):", "if not isinstance(result, list):"),
  ("M5 no 10 ms headroom", "rtb/exchange.py", "HEADROOM_MS = 10", "HEADROOM_MS = 0"),
- ("M6 arrival order reversed (later arrivals first)", "rtb/exchange.py", "collected.extend(b for b in result if isinstance(b, Bid))", "collected[:0] = [b for b in result if isinstance(b, Bid)]"),
+ ("M6 arrival order reversed (later arrivals first)", "rtb/exchange.py", ["collected.extend(b for b in result if isinstance(b, Bid))", "collected.extend(\n                    replace(b, seat=partner.name)\n                    for b in result\n                    if isinstance(b, Bid)\n                )"], ["collected[:0] = [b for b in result if isinstance(b, Bid)]", "collected[:0] = [\n                    replace(b, seat=partner.name)\n                    for b in result\n                    if isinstance(b, Bid)\n                ]"]),
  ("M7 default tmax 1000 instead of 100", "rtb/exchange.py", "DEFAULT_TMAX_MS = 100", "DEFAULT_TMAX_MS = 1000"),
  ("M8 deadline not shared (each partner gets start+budget at its own start)", "rtb/exchange.py", "partner.fetch_bids(request, deadline)", "partner.fetch_bids(request, time.monotonic() + budget_ms / 1000.0)"),
  ("A1 floor-first removed", "rtb/auction.py", " or bid.price < imp.bidfloor:", ":"),
@@ -32,15 +33,21 @@ M = [
 def run(d):
     try:
         p = subprocess.run([PY, "-m", "unittest"], cwd=d, capture_output=True, text=True, timeout=90)
-        return p.returncode, frozenset(l.split(" ", 1)[1].strip() for l in p.stderr.splitlines() if l.startswith(("FAIL:", "ERROR:")))
-    except subprocess.TimeoutExpired: return 124, frozenset(["TIMEOUT/hang"])
-base = tempfile.mkdtemp(); d0 = os.path.join(base, "base"); shutil.copytree(SRC, d0, ignore=shutil.ignore_patterns("__pycache__")); B0 = run(d0)[1]; print("baseline failing tests:", sorted(B0))
-ran = caught = 0; surv = []
+        import re; m = re.search(r"^Ran (\d+) tests?", p.stderr, re.M)
+        return p.returncode, frozenset(l.split(" ", 1)[1].strip() for l in p.stderr.splitlines() if l.startswith(("FAIL:", "ERROR:"))), int(m.group(1)) if m else 0
+    except subprocess.TimeoutExpired: return 124, frozenset(["TIMEOUT/hang"]), 0
+base = tempfile.mkdtemp(); d0 = os.path.join(base, "base"); shutil.copytree(SRC, d0, ignore=shutil.ignore_patterns("__pycache__")); rc0, B0, n0 = run(d0); print("baseline: exit", rc0, "tests run", n0, "failing", sorted(B0))
+if rc0 != 0 or n0 == 0: print("ABORT: the unmodified code must pass its own suite (and run at least one test) before mutations mean anything"); shutil.rmtree(base, ignore_errors=True); sys.exit(2)
+ran = caught = 0; surv = []; missing = []
 for name, f, a, b in M:
     d = os.path.join(base, "m"); shutil.rmtree(d, ignore_errors=True); shutil.copytree(SRC, d, ignore=shutil.ignore_patterns("__pycache__"))
     s = open(os.path.join(d, f)).read()
-    if a not in s: print(f"SKIP {name}: pattern not found"); continue
-    open(os.path.join(d, f), "w").write(s.replace(a, b, 1)); rc, names = run(d); new = sorted(names - B0); ran += 1; caught += bool(new)
+    if isinstance(a, list):   # alternatives: the same change for each layout the code has had
+        i = next((k for k, x in enumerate(a) if x in s), None)
+        if i is None: print(f"MISSING {name}: none of its search patterns is in {f}"); missing.append(name); continue
+        a, b = a[i], b[i]
+    if a not in s: print(f"MISSING {name}: pattern not found in {f}"); missing.append(name); continue
+    open(os.path.join(d, f), "w").write(s.replace(a, b, 1)); rc, names, _n = run(d); new = sorted(names - B0); ran += 1; caught += bool(new)
     if not new: surv.append(name)
     print(f"{'CAUGHT  ' if new else 'SURVIVED'} {name}  (new failing: {', '.join(n.split()[0] for n in new)[:90] or 'none'})")
-print(f"{caught} caught of {ran} run; survivors: {surv}"); shutil.rmtree(base, ignore_errors=True)
+print(f"{caught} caught of {ran} run ({len(M)} defined); survivors: {surv}; missing patterns: {missing}"); shutil.rmtree(base, ignore_errors=True); sys.exit(3 if missing else 0)

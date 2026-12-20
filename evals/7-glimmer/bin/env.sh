@@ -5,4 +5,11 @@ export W; : "${W:?source $ROOT/CURRENT.env (written by init_run.sh) first}"; : "
 case "$W" in "$RUN"/*) ;; *) echo "refusing: W must be inside RUN"; return 1 2>/dev/null || exit 1;; esac
 export PATH=$ROOT/bin:$PATH
 export LOG=$RUN/swap.log
-reap() { for pid in $(pgrep -if 'python' 2>/dev/null); do d=$(lsof -a -p $pid -d cwd -Fn 2>/dev/null | sed -n 's/^n//p'); case "$d" in "$W"|"$W"/*) kill $pid 2>/dev/null && tl.sh "reaped leftover pid $pid (cwd $d)";; esac; done; }
+_run_ok() {  # refuse to clean up unless RUN is a real run directory: an empty RUN would turn the match below into /* (every process)
+  case "${RUN:-}" in /?*/?*) ;; *) echo "reap: refusing, RUN is empty or not an absolute path of two or more parts" >&2; return 1;; esac
+  [ -d "$RUN" ] && [ -f "$RUN/.start" ] || { echo "reap: refusing, $RUN is not a run directory (init_run.sh writes its .start marker)" >&2; return 1; }
+}
+reap() {  # best effort: SIGTERM python processes whose cwd is the worktree $W or inside it
+  _run_ok || return 1; case "${W:-}" in "$RUN"/?*) ;; *) echo "reap: refusing, W is not inside RUN" >&2; return 1;; esac
+  for pid in $(pgrep -if 'python' 2>/dev/null); do d=$(lsof -a -p $pid -d cwd -Fn 2>/dev/null | sed -n 's/^n//p'); case "$d" in "$W"|"$W"/*) kill $pid 2>/dev/null && tl.sh "reaped leftover pid $pid (cwd $d)";; esac; done
+}

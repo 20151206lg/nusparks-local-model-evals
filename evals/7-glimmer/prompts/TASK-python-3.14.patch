@@ -1,0 +1,13 @@
+--- a/TASK.md
++++ b/TASK.md
+@@ -8,8 +8,8 @@
+ 
+ - **All files go under `pi-k2-rtb/`** (the folder this TASK.md is in). Every path below is
+   relative to that folder. Do not create or edit anything outside it.
+-- **Python 3.9, standard library only.** No pip installs. Run as `python3 -m rtb.server`.
+-  Python 3.9 means: no `match`, no `X | None` annotations (use `Optional[X]`).
++- **Python 3.14, standard library only.** No pip installs. Run as `python3 -m rtb.server`
++  (`python3` is Python 3.14 in this environment). Modern syntax is fine (`match`, `X | None`).
+ - You have `read`, `edit` and `write` tools but **no shell**: you cannot run code. Write
+   carefully, keep the modules small, and make the tests deterministic so a human can run
+   `python3 -m unittest -v` and get a clean pass on the first try.
