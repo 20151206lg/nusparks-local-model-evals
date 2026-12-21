@@ -1,0 +1,16 @@
+#!/bin/bash
+# How the Fable-distill runs were served: llama.cpp b13526 (ggml-org release, macOS arm64) as llama-server on :8001, loopback only, no API key. Text only (no picture reader exists for this file).
+# Older builds: b12887 failed with "unknown pre-tokenizer type: 'qwen4'"; b13526 loads the file. (The --ple option exists from b12387, so that is a different cut-off; we did not look for the first build that works.)
+# 1. Model, Q4_K_M, 21,997,876,448 bytes (22.0 GB), SHA-256 a4190e24de5923275d6521e2587f9408b363cafb4348f3d8f4f2ab4f203cf00d (the value Hugging Face lists for the file; we compared it after the download):
+#    hf download banyohavlusu23/Qwen4-35B-A3B-Fable-5-Coding-Distilled-GGUF Qwen4-35B-A3B-Fable-5-Coding-Distilled-GGUF-Q4_K_M.gguf --local-dir .
+#    Hugging Face model card (read 2026-12-20/21): a third-party 1-epoch BF16 LoRA fine-tune of Qwen/Qwen4-35B-A3B on 400 trajectories from the dataset DSFFGFG456/fable-5-coding-and-debugging-traces
+#    (the card names "Fable 5" as the teacher; we did not check the dataset), license badge Apache 2.0 (it links to the base model's page; we did not read a license file).
+# 2. Engram table: the quant omits Qwen4's per-layer n-gram embedding table; llama-server needs it via --ple, and -ot keeps it in system RAM. The card offers a Q8_0 table (21.8 GB) and an IQ4_NL table (11.5 GB, from Unsloth).
+#    We used the 11.5 GB Qwen4-35B-A3B-PLE-Q4.gguf that our Strata install already had (same size as the IQ4_NL table; we did not compare the two files).
+# 3. Runtime: https://github.com/ggml-org/llama.cpp/releases/tag/b13526 , asset llama-b13526-bin-macos-arm64.tar.gz
+#    published digest sha256:4e5908c1dcbea76e7465485be630e2799a56dab5015f1fbed447546a7f7c40d5 (compare it before you run anything from it)
+# 4. Server. We set no sampling flags on the server (Pi's provider entry sends temperature 1.0 and top-p 0.95; our OpenCode config sets none, so llama-server's own defaults applied unless OpenCode sends its own; request bodies were not captured), and no --temp / --reasoning-effort here.
+llama-b13526/llama-server -m Qwen4-35B-A3B-Fable-5-Coding-Distilled-GGUF-Q4_K_M.gguf --ple Qwen4-35B-A3B-PLE-Q4.gguf -ot per_layer_token_embd=CPU \
+  -ngl 999 -c 131072 -fa on -np 1 --cache-ram 0 --jinja --alias qwen4-fable --host 127.0.0.1 --port 8001
+# The chat template accepts reasoning effort xhigh, high, low and off, and answers HTTP 500 to "medium": Pi's provider entry maps its "medium" level to "high"; the OpenCode config sets "high" directly.
+# Observed on a 36 GB M3 Max (single requests, not measured minimums): decode about 55 tokens per second, prefill about 210, the server process about 23.1 GB resident.

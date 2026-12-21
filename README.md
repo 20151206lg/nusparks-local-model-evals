@@ -15,6 +15,7 @@ How we test whether a **local** AI coding model can do real work, and how we che
 | 5 | [`evals/5-inkling`](evals/5-inkling/) | Inkling 2 Mini (19 GB pack, served by Strata) on evals 1 and 3: the ad exchange with thinking off and at medium, the rocket game at medium | after #1 and #3 |
 | 6 | [`evals/6-qwen4`](evals/6-qwen4/) | Qwen4-35B-A3B (22.6 GB pack, served by Strata) on evals 1 and 5: the ad exchange with thinking off; the rocket game in Godot and Python with pygfx, first with thinking off, then at medium with the picture reader on | after #1 and #5 |
 | 7 | [`evals/7-glimmer`](evals/7-glimmer/) | Muse Glimmer 1.5 30B (16.4 GB NVFP4 file, served by llama.cpp b13526, driven by Kilo) on evals 1 and 6: the ad exchange and the rocket game in Godot and Python with pygfx, one run each, text only; then a second pass driven by Pi with the picture reader on, one run each | after #1 and #6 |
+| 8 | [`evals/8-qwen4-fable`](evals/8-qwen4-fable/) | A third-party Qwen4-35B-A3B coding fine-tune (22.0 GB Q4_K_M file, text only, served by llama.cpp b13526) on evals 1 and 6: the ad exchange and the rocket game in Godot and in Python with pygfx, one run each through Pi and through OpenCode | after #1, #6 and #7 |
 
 Shared notes: [`docs/models-and-hardware.md`](docs/models-and-hardware.md) (exact models, quantizations, server flags), [`docs/lessons.md`](docs/lessons.md) (traps that cost us time, so they do not cost you).
 

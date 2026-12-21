@@ -1,0 +1,47 @@
+{
+  "providers": {
+    "qwen4fable": {
+      "baseUrl": "http://127.0.0.1:8001/v1",
+      "api": "openai-completions",
+      "apiKey": "unused",
+      "compat": {
+        "thinkingFormat": "chat-template",
+        "chatTemplateKwargs": {
+          "enable_thinking": {
+            "$var": "thinking.enabled"
+          },
+          "reasoning_effort": {
+            "$var": "thinking.effort",
+            "omitWhenOff": true
+          }
+        },
+        "maxTokensField": "max_tokens",
+        "supportsDeveloperRole": false
+      },
+      "models": [
+        {
+          "id": "qwen4-fable",
+          "name": "Qwen4-35B-A3B Fable-5 distill Q4_K_M (local llama.cpp, text only)",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": "low",
+            "low": "low",
+            "medium": "high",
+            "high": "high",
+            "xhigh": "xhigh",
+            "max": null
+          },
+          "contextWindow": 131072,
+          "maxTokens": 16384,
+          "input": [
+            "text"
+          ],
+          "samplingParams": {
+            "temperature": 1.0,
+            "top_p": 0.95
+          }
+        }
+      ]
+    }
+  }
+}
